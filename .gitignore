@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+.env.*
+!.env.example
+
+# Streamlit
+.streamlit/secrets.toml
+.streamlit/config.toml
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Databases & Cache
+*.db
+*.sqlite
+*.sqlite3
+.chroma/
+vector_store/
+
+# Local Output & PDF Temp Files
+output/
+*.pdf
+*.xlsx
+!templates/*.csv
+!templates/*.xlsx

@@ -1,0 +1,28 @@
+# Project Progress: selfhunt
+
+## Status Overview
+- **Initial Build Date**: 2026-07-12
+- **Current Milestone**: Phase 1 (Local Setup & Schemas)
+- **Overall Completion**: ~10%
+
+---
+
+## Build Steps Status
+
+| Step | Component | Status | Completed Date |
+| :--- | :--- | :--- | :--- |
+| **Step 1** | Setup, Status & Git Initialization | In Progress | - |
+| **Step 2** | Config, CSV/Excel Schema & Local Tracker | Pending | - |
+| **Step 3** | Switchable PDF Generator | Pending | - |
+| **Step 4** | Generic AI Gateway & Logger Engine | Pending | - |
+| **Step 5** | FastAPI Backend & Local Database Cache | Pending | - |
+| **Step 6** | selfhunt MCP Server | Pending | - |
+| **Step 7** | Garmin Connect Optional Daemon | Pending | - |
+| **Step 8** | Analytics & Progression Engine | Pending | - |
+| **Step 9** | Chat-with-your-Data RAG System | Pending | - |
+| **Step 10** | Final UI (Streamlit Web Dashboard) | Pending | - |
+
+---
+
+## Recent Milestones Completed
+- **2026-07-12**: Initialized workspace, git repository, and created status directory logs.
