@@ -17,8 +17,8 @@
 | **Step 4** | Generic AI Gateway & Logger Engine | Completed | 2026-07-12 |
 | **Step 5** | FastAPI Backend & Local Database Cache | Completed | 2026-07-12 |
 | **Step 6** | selfhunt MCP Server | Completed | 2026-07-12 |
-| **Step 7** | Garmin Connect Optional Daemon | In Progress | - |
-| **Step 8** | Analytics & Progression Engine | Pending | - |
+| **Step 7** | Garmin Connect Optional Daemon | Completed | 2026-07-12 |
+| **Step 8** | Analytics & Progression Engine | In Progress | - |
 | **Step 9** | Chat-with-your-Data RAG System | Pending | - |
 | **Step 10** | Final UI (Streamlit Web Dashboard) | Pending | - |
 
