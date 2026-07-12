@@ -1,0 +1,23 @@
+{
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "measurements": "cm"
+  },
+  "intensity": {
+    "metric": "RIR",
+    "allow_switch": true
+  },
+  "pdf": {
+    "engine": "reportlab"
+  },
+  "ai": {
+    "provider": "openai_compatible",
+    "model": "local-model",
+    "base_url": "http://localhost:1234/v1"
+  },
+  "garmin": {
+    "sync_enabled": false,
+    "sync_frequency": "manual"
+  }
+}

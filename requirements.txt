@@ -1,0 +1,24 @@
+# Core Platform
+streamlit>=1.30.0
+fastapi>=0.100.0
+uvicorn>=0.22.0
+sqlmodel>=0.0.8
+python-dotenv>=1.0.0
+jinja2>=3.1.2
+
+# Data Analysis & Excel
+pandas>=2.0.0
+openpyxl>=3.1.0
+matplotlib>=3.7.0
+
+# PDF Engines
+reportlab>=4.0.0
+weasyprint>=60.0
+
+# Integrations & Auth
+garth>=0.4.0
+requests>=2.31.0
+
+# AI Provider Integrations
+google-generativeai>=0.3.0
+openai>=1.3.0

@@ -1,0 +1,4 @@
+date,time,exercise_name,equipment_type,weight,barbell_weight_included,set_number,reps,rir,rpe,calculated_volume,estimated_1rm,notes
+2026-07-12,07:30,Bench Press,barbell,60.0,true,1,5,2.0,8.0,300.0,70.0,Warmup set
+2026-07-12,07:35,Bench Press,barbell,80.0,true,2,5,1.0,9.0,400.0,93.33,Working set
+2026-07-12,07:45,Dumbbell Bicep Curl,dumbbell,15.0,false,1,10,2.0,8.0,150.0,20.0,Strict form
