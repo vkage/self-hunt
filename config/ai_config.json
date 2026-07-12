@@ -1,0 +1,19 @@
+{
+  "gemini": {
+    "model": "gemini-3.5-flash",
+    "temperature": 0.2
+  },
+  "openai": {
+    "model": "gpt-4o-mini",
+    "temperature": 0.2
+  },
+  "anthropic": {
+    "model": "claude-3-5-sonnet-20241022",
+    "temperature": 0.2
+  },
+  "openai_compatible": {
+    "model": "local-model",
+    "base_url": "http://localhost:1234/v1",
+    "temperature": 0.2
+  }
+}

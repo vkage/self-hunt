@@ -214,24 +214,29 @@ class OpenAIProvider(BaseLLMProvider):
 class HealthParser:
     """Gateway controller to load active provider and execute parsing tasks."""
     
-    def __init__(self, settings_path: str = "settings.json"):
-        self.settings = self._load_settings(settings_path)
+    def __init__(self, settings_path: str = "settings.json", config_path: str = "config/ai_config.json"):
+        self.settings = self._load_json(settings_path)
+        self.config = self._load_json(config_path)
         self.provider = self._init_provider()
         
-    def _load_settings(self, path: str):
+    def _load_json(self, path: str):
         if os.path.exists(path):
             try:
                 with open(path, "r") as f:
                     return json.load(f)
             except Exception:
                 pass
-        return {"ai": {"provider": "openai_compatible", "model": "local-model", "base_url": "http://localhost:1234/v1"}}
+        return {}
 
     def _init_provider(self) -> BaseLLMProvider:
-        ai_config = self.settings.get("ai", {})
-        provider_name = ai_config.get("provider", "openai_compatible").lower()
-        model_name = ai_config.get("model", "local-model")
-        base_url = ai_config.get("base_url")
+        # Get active provider from settings.json
+        ai_settings = self.settings.get("ai", {})
+        provider_name = ai_settings.get("active_provider", "openai_compatible").lower()
+        
+        # Get configuration profile for that provider from config/ai_config.json
+        provider_config = self.config.get(provider_name, {})
+        model_name = provider_config.get("model", "")
+        base_url = provider_config.get("base_url")
 
         if provider_name == "gemini":
             api_key = os.getenv("GEMINI_API_KEY")
@@ -276,4 +281,4 @@ if __name__ == "__main__":
         result = parser.parse_log_text(test_input)
         print("Test parsing result:\n", json.dumps(result, indent=2))
     except Exception as e:
-        print(f"Skipping test run: {e}. Provide correct API Keys or local base URL config in settings.json/.env to test.")
+        print(f"Skipping test run: {e}. Provide correct API Keys or local base URL config in config/ai_config.json/.env to test.")
