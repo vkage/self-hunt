@@ -11,9 +11,9 @@
 
 | Step | Component | Status | Completed Date |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | Setup, Status & Git Initialization | In Progress | - |
-| **Step 2** | Config, CSV/Excel Schema & Local Tracker | Pending | - |
-| **Step 3** | Switchable PDF Generator | Pending | - |
+| **Step 1** | Setup, Status & Git Initialization | Completed | 2026-07-12 |
+| **Step 2** | Config, CSV/Excel Schema & Local Tracker | Completed | 2026-07-12 |
+| **Step 3** | Switchable PDF Generator | In Progress | - |
 | **Step 4** | Generic AI Gateway & Logger Engine | Pending | - |
 | **Step 5** | FastAPI Backend & Local Database Cache | Pending | - |
 | **Step 6** | selfhunt MCP Server | Pending | - |
