@@ -1,18 +1,17 @@
 # active to-dos and Future backlog
 
-## MVP Tasks (Phase 1 & 2)
-- [ ] Initialize repository structure and configuration templates (Step 1) [In Progress]
-- [ ] Design JSON configuration files and CSV models for logs (Step 2)
-- [ ] Write CLI workout, cardio, and body measurement logging script (Step 2)
-- [ ] Write Excel migration pipeline incorporating live formulas (Step 2)
-- [ ] Build dual ReportLab and Weasyprint PDF generators (Step 3)
-- [ ] Implement AI client supporting local and cloud LLMs (Step 4)
-- [ ] Develop FastAPI schema and cached SQLite backend (Step 5)
-- [ ] Build Model Context Protocol (MCP) server endpoints (Step 6)
-- [ ] Write isolated Garmin Connect synchronization daemon (Step 7)
-- [ ] Build volume, averages, and 1RM calculation analytics library (Step 8)
-- [ ] Build ChromaDB / pgvector semantic search and RAG bot (Step 9)
-- [ ] Code the Streamlit frontend with interactive logs, charts, and chat assistant (Step 10)
+- [x] Initialize repository structure and configuration templates (Step 1)
+- [x] Design JSON configuration files and CSV models for logs (Step 2)
+- [x] Write CLI workout, cardio, and body measurement logging script (Step 2)
+- [x] Write Excel migration pipeline incorporating live formulas (Step 2)
+- [x] Build dual ReportLab and Weasyprint PDF generators (Step 3)
+- [x] Implement AI client supporting local and cloud LLMs (Step 4)
+- [x] Develop FastAPI schema and cached SQLite backend (Step 5)
+- [x] Build Model Context Protocol (MCP) server endpoints (Step 6)
+- [x] Write isolated Garmin Connect synchronization daemon (Step 7)
+- [x] Build volume, averages, and 1RM calculation analytics library (Step 8)
+- [x] Build ChromaDB / pgvector semantic search and RAG bot (Step 9)
+- [x] Code the Streamlit frontend with interactive logs, charts, and chat assistant (Step 10)
 
 ---
 

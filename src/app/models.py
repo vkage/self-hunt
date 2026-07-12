@@ -3,6 +3,7 @@ from typing import Optional
 from sqlmodel import SQLModel, Field
 
 class WorkoutSet(SQLModel, table=True):
+    __table_args__ = {"extend_existing": True}
     id: Optional[int] = Field(default=None, primary_key=True)
     date: datetime.date = Field(index=True)
     time: str
@@ -19,6 +20,7 @@ class WorkoutSet(SQLModel, table=True):
     notes: Optional[str] = None
 
 class CardioSession(SQLModel, table=True):
+    __table_args__ = {"extend_existing": True}
     id: Optional[int] = Field(default=None, primary_key=True)
     date: datetime.date = Field(index=True)
     activity_type: str = Field(index=True)
@@ -29,6 +31,7 @@ class CardioSession(SQLModel, table=True):
     notes: Optional[str] = None
 
 class DailyMetric(SQLModel, table=True):
+    __table_args__ = {"extend_existing": True}
     id: Optional[int] = Field(default=None, primary_key=True)
     date: datetime.date = Field(index=True, unique=True)
     morning_weight_kg: Optional[float] = None

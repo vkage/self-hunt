@@ -236,8 +236,59 @@ with tab1:
         st.markdown(f'<div class="metric-card"><div style="font-size: 11px; text-transform: uppercase; color: #888;">Total Workouts</div><div style="font-size: 22px; font-weight: bold; color: #4b86b4;">{total_workouts} days</div></div>', unsafe_allow_html=True)
 
     st.markdown("---")
-
     # 2. Charts grid
+    def draw_line_chart(df, x_col, y_col, label, color="#4b86b4"):
+        from matplotlib.figure import Figure
+        import matplotlib.dates as mdates
+        
+        fig = Figure(figsize=(6, 3), dpi=150)
+        fig.patch.set_facecolor('#0e1117')
+        ax = fig.subplots()
+        ax.set_facecolor('#0e1117')
+        
+        df_sorted = df.sort_values(x_col)
+        ax.plot(df_sorted[x_col], df_sorted[y_col], color=color, marker='o', markersize=3, linewidth=1.5)
+        ax.tick_params(colors='#e2e8f0', labelsize=8)
+        ax.grid(True, color=(1.0, 1.0, 1.0, 0.05), linestyle=':', linewidth=0.5)
+        
+        for spine in ax.spines.values():
+            spine.set_color((1.0, 1.0, 1.0, 0.1))
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        
+        if pd.api.types.is_datetime64_any_dtype(df_sorted[x_col]):
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%m-%d'))
+            fig.autofmt_xdate()
+            
+        fig.tight_layout()
+        return fig
+
+    def draw_bar_chart(df, x_col, y_col, label, color="#4b86b4"):
+        from matplotlib.figure import Figure
+        import matplotlib.dates as mdates
+        
+        fig = Figure(figsize=(6, 3), dpi=150)
+        fig.patch.set_facecolor('#0e1117')
+        ax = fig.subplots()
+        ax.set_facecolor('#0e1117')
+        
+        df_sorted = df.sort_values(x_col)
+        ax.bar(df_sorted[x_col], df_sorted[y_col], color=color, alpha=0.85, width=0.6)
+        ax.tick_params(colors='#e2e8f0', labelsize=8)
+        ax.grid(True, color=(1.0, 1.0, 1.0, 0.05), linestyle=':', linewidth=0.5)
+        
+        for spine in ax.spines.values():
+            spine.set_color((1.0, 1.0, 1.0, 0.1))
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        
+        if pd.api.types.is_datetime64_any_dtype(df_sorted[x_col]):
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%m-%d'))
+            fig.autofmt_xdate()
+            
+        fig.tight_layout()
+        return fig
+
     st.subheader("Daily Biometrics timelines")
     c_left, c_right = st.columns(2)
     with c_left:
@@ -245,7 +296,8 @@ with tab1:
         if not m_df.empty and 'morning_weight_kg' in m_df.columns and m_df['morning_weight_kg'].notna().any():
             df_w = m_df[m_df['morning_weight_kg'].notna()].sort_values('date')
             st.markdown("**Body Weight Trend**")
-            st.line_chart(data=df_w, x='date', y='morning_weight_kg', color='#2a4d69')
+            fig_weight = draw_line_chart(df_w, 'date', 'morning_weight_kg', 'Weight', color='#4b86b4')
+            st.pyplot(fig_weight, clear_figure=True)
         else:
             st.info("No weight logs available to plot weight trend.")
             
@@ -254,7 +306,8 @@ with tab1:
         if not m_df.empty and 'steps' in m_df.columns and m_df['steps'].notna().any():
             df_s = m_df[m_df['steps'].notna()].sort_values('date')
             st.markdown("**Daily Step History**")
-            st.bar_chart(data=df_s, x='date', y='steps', color='#4b86b4')
+            fig_steps = draw_bar_chart(df_s, 'date', 'steps', 'Steps', color='#adcbe3')
+            st.pyplot(fig_steps, clear_figure=True)
         else:
             st.info("No step logs available to plot daily steps.")
 
@@ -272,10 +325,12 @@ with tab1:
                 col_chart_left, col_chart_right = st.columns(2)
                 with col_chart_left:
                     st.markdown(f"**Estimated 1RM Trend (Max Strength) - {selected_ex}**")
-                    st.line_chart(data=prog_df, x='date', y='max_1rm', color='#adcbe3')
+                    fig_1rm = draw_line_chart(prog_df, 'date', 'max_1rm', '1RM', color='#4b86b4')
+                    st.pyplot(fig_1rm, clear_figure=True)
                 with col_chart_right:
                     st.markdown(f"**Daily Training Volume (kg) - {selected_ex}**")
-                    st.bar_chart(data=prog_df, x='date', y='total_volume', color='#4b86b4')
+                    fig_vol = draw_bar_chart(prog_df, 'date', 'total_volume', 'Volume', color='#adcbe3')
+                    st.pyplot(fig_vol, clear_figure=True)
                     
                 # Lift metrics
                 st.markdown(f"**Peak Performance Summary - {selected_ex}:**")
@@ -320,13 +375,13 @@ with tab2:
         workouts = cache.get("workouts", [])
         if workouts:
             st.markdown("**Resistance Exercises:**")
-            st.dataframe(pd.DataFrame(workouts))
+            st.table(workouts)
             
         # Cardio
         cardio = cache.get("cardio", [])
         if cardio:
             st.markdown("**Cardio Sessions:**")
-            st.dataframe(pd.DataFrame(cardio))
+            st.table(cardio)
             
         # Metrics
         metrics = cache.get("metrics", {})
@@ -617,16 +672,16 @@ with tab5:
     
     if log_select == "Resistance Training Workouts":
         if not w_df.empty:
-            st.dataframe(w_df.sort_values(by=['date', 'time'], ascending=False), use_container_width=True)
+            st.table(w_df.sort_values(by=['date', 'time'], ascending=False).head(50))
         else:
             st.info("Workouts sheet is empty.")
     elif log_select == "Cardio Sessions":
         if not c_df.empty:
-            st.dataframe(c_df.sort_values(by='date', ascending=False), use_container_width=True)
+            st.table(c_df.sort_values(by='date', ascending=False).head(50))
         else:
             st.info("Cardio sheet is empty.")
     else:
         if not m_df.empty:
-            st.dataframe(m_df.sort_values(by='date', ascending=False), use_container_width=True)
+            st.table(m_df.sort_values(by='date', ascending=False).head(50))
         else:
             st.info("Daily Metrics sheet is empty.")

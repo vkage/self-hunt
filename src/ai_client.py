@@ -100,58 +100,131 @@ class BaseLLMProvider(ABC):
         pass
 
 class GeminiProvider(BaseLLMProvider):
-    """Google Gemini API Provider."""
+    """Google Gemini API Provider using raw REST requests (avoids gRPC segfaults)."""
     
-    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model_name: str = "gemini-3.5-flash"):
         self.api_key = api_key
         self.model_name = model_name
-        import google.generativeai as genai
-        genai.configure(api_key=api_key)
-        self.client = genai
         
     def generate_json(self, prompt: str, system_prompt: str, schema: Dict[str, Any]) -> Dict[str, Any]:
-        model = self.client.GenerativeModel(
-            model_name=self.model_name,
-            system_instruction=system_prompt
-        )
-        response = model.generate_content(
-            prompt,
-            generation_config={"response_mime_type": "application/json"}
-        )
+        import requests
+        
+        # Clean model name prefix if present
+        model = self.model_name
+        if model.startswith("models/"):
+            model = model.replace("models/", "")
+            
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.api_key}"
+        
+        headers = {
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {
+                            "text": prompt
+                        }
+                    ]
+                }
+            ],
+            "systemInstruction": {
+                "parts": [
+                    {
+                        "text": system_prompt
+                    }
+                ]
+            },
+            "generationConfig": {
+                "responseMimeType": "application/json"
+            }
+        }
+        
         try:
-            return json.loads(response.text)
+            response = requests.post(url, json=payload, headers=headers, timeout=30)
+            if response.status_code != 200:
+                print(f"Gemini API error ({response.status_code}): {response.text}")
+                return {"error": f"API error: {response.status_code}", "detail": response.text}
+                
+            res_json = response.json()
+            candidates = res_json.get("candidates", [])
+            if not candidates:
+                return {"error": "No candidates returned", "raw": res_json}
+                
+            text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+            return json.loads(text_content)
+            
         except Exception as e:
-            print(f"Gemini parsing failed to decode JSON: {e}. Raw response: {response.text}")
-            return {"error": "JSON decode failure", "raw": response.text}
+            print(f"Gemini API REST request failed: {e}")
+            return {"error": str(e)}
 
     def parse_image(self, image_path: str, system_prompt: str, schema: Dict[str, Any]) -> Dict[str, Any]:
-        model = self.client.GenerativeModel(
-            model_name=self.model_name,
-            system_instruction=system_prompt
-        )
+        import requests
         if not os.path.exists(image_path):
             return {"error": f"Image file not found at {image_path}"}
             
         with open(image_path, "rb") as f:
-            image_data = f.read()
+            base64_image = base64.b64encode(f.read()).decode('utf-8')
             
-        image_parts = [
-            {
-                "mime_type": "image/jpeg" if image_path.lower().endswith(('.jpg', '.jpeg')) else "image/png",
-                "data": image_data
-            }
-        ]
+        mime_type = "image/jpeg" if image_path.lower().endswith(('.jpg', '.jpeg')) else "image/png"
         
-        prompt = "OCR this handwritten sheet and structure the workout / cardio / health logs."
-        response = model.generate_content(
-            [prompt, image_parts[0]],
-            generation_config={"response_mime_type": "application/json"}
-        )
+        model = self.model_name
+        if model.startswith("models/"):
+            model = model.replace("models/", "")
+            
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.api_key}"
+        
+        headers = {
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {
+                            "text": "OCR this image and structure the logs in JSON format matching the schema."
+                        },
+                        {
+                            "inlineData": {
+                                "mimeType": mime_type,
+                                "data": base64_image
+                            }
+                        }
+                    ]
+                }
+            ],
+            "systemInstruction": {
+                "parts": [
+                    {
+                        "text": system_prompt
+                    }
+                ]
+            },
+            "generationConfig": {
+                "responseMimeType": "application/json"
+            }
+        }
+        
         try:
-            return json.loads(response.text)
+            response = requests.post(url, json=payload, headers=headers, timeout=60)
+            if response.status_code != 200:
+                print(f"Gemini API image parsing error ({response.status_code}): {response.text}")
+                return {"error": f"API error: {response.status_code}", "detail": response.text}
+                
+            res_json = response.json()
+            candidates = res_json.get("candidates", [])
+            if not candidates:
+                return {"error": "No candidates returned", "raw": res_json}
+                
+            text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+            return json.loads(text_content)
+            
         except Exception as e:
-            print(f"Gemini image parsing failed to decode JSON: {e}. Raw: {response.text}")
-            return {"error": "JSON decode failure", "raw": response.text}
+            print(f"Gemini API REST image request failed: {e}")
+            return {"error": str(e)}
 
 class OpenAIProvider(BaseLLMProvider):
     """OpenAI API Provider."""
@@ -265,12 +338,16 @@ class HealthParser:
     def parse_log_text(self, text: str) -> Dict[str, Any]:
         """Parse natural language notes into structured JSON logs."""
         print(f"Parsing raw text: '{text[:60]}...' using provider {self.provider.__class__.__name__}")
-        return self.provider.generate_json(text, SYSTEM_PROMPT, PARSED_JSON_SCHEMA)
+        schema_str = json.dumps(PARSED_JSON_SCHEMA, indent=2)
+        full_system_prompt = f"{SYSTEM_PROMPT}\n\nYou MUST format your response as a valid JSON object matching this schema exactly:\n{schema_str}"
+        return self.provider.generate_json(text, full_system_prompt, PARSED_JSON_SCHEMA)
 
     def parse_log_image(self, image_path: str) -> Dict[str, Any]:
         """Perform OCR on a physical journal page and return structured JSON logs."""
         print(f"OCRing and parsing image: {image_path} using provider {self.provider.__class__.__name__}")
-        return self.provider.parse_image(image_path, SYSTEM_PROMPT, PARSED_JSON_SCHEMA)
+        schema_str = json.dumps(PARSED_JSON_SCHEMA, indent=2)
+        full_system_prompt = f"{SYSTEM_PROMPT}\n\nYou MUST format your response as a valid JSON object matching this schema exactly:\n{schema_str}"
+        return self.provider.parse_image(image_path, full_system_prompt, PARSED_JSON_SCHEMA)
 
 if __name__ == "__main__":
     # Test script if keys are loaded
