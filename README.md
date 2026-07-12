@@ -20,6 +20,8 @@ A production-grade, offline-first health, biometric, and fitness tracking platfo
 ```text
 selfhunt/
 ├── .venv/                      # Python virtual environment
+├── config/
+│   └── ai_config.json          # Structured AI profiles (Gemini/OpenAI/Claude)
 ├── src/
 │   ├── app/
 │   │   ├── __init__.py
