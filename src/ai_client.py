@@ -98,6 +98,11 @@ class BaseLLMProvider(ABC):
     def parse_image(self, image_path: str, system_prompt: str, schema: Dict[str, Any]) -> Dict[str, Any]:
         """Send a local image to a multimodal model and retrieve parsed JSON metrics."""
         pass
+        
+    @abstractmethod
+    def generate_text(self, prompt: str, system_prompt: str) -> str:
+        """Send a text prompt to the model and retrieve a plain text response."""
+        pass
 
 class GeminiProvider(BaseLLMProvider):
     """Google Gemini API Provider using raw REST requests (avoids gRPC segfaults)."""
@@ -226,6 +231,51 @@ class GeminiProvider(BaseLLMProvider):
             print(f"Gemini API REST image request failed: {e}")
             return {"error": str(e)}
 
+    def generate_text(self, prompt: str, system_prompt: str) -> str:
+        model = self.model_name
+        if model.startswith("models/"):
+            model = model.replace("models/", "")
+            
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.api_key}"
+        
+        headers = {
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {
+                            "text": prompt
+                        }
+                    ]
+                }
+            ],
+            "systemInstruction": {
+                "parts": [
+                    {
+                        "text": system_prompt
+                    }
+                ]
+            }
+        }
+        
+        try:
+            response = requests.post(url, json=payload, headers=headers, timeout=30)
+            if response.status_code != 200:
+                return f"Gemini API error ({response.status_code}): {response.text}"
+                
+            res_json = response.json()
+            candidates = res_json.get("candidates", [])
+            if not candidates:
+                return "AI response empty."
+                
+            return candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+            
+        except Exception as e:
+            return f"Gemini API request failed: {e}"
+
 class OpenAIProvider(BaseLLMProvider):
     """OpenAI API Provider."""
     
@@ -283,6 +333,19 @@ class OpenAIProvider(BaseLLMProvider):
         except Exception as e:
             print(f"OpenAI Image Vision completion failed: {e}")
             return {"error": str(e)}
+
+    def generate_text(self, prompt: str, system_prompt: str) -> str:
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model_name,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": prompt}
+                ]
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            return f"OpenAI error: {e}"
 
 class HealthParser:
     """Gateway controller to load active provider and execute parsing tasks."""

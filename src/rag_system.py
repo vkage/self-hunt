@@ -145,28 +145,7 @@ User Question: {user_question}
             # Since the generate_json method returns JSON, let's write a simple method in the provider
             # or just call completions.
             provider = self.parser.provider
-            
-            # Since our provider has chat interface capabilities, let's implement standard chat text request:
-            if hasattr(provider, "client") and hasattr(provider.client, "chat"):
-                # OpenAI or OpenAI compatible
-                response = provider.client.chat.completions.create(
-                    model=provider.model_name,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": prompt}
-                    ]
-                )
-                return response.choices[0].message.content
-            elif hasattr(provider, "client") and hasattr(provider.client, "GenerativeModel"):
-                # Gemini
-                model = provider.client.GenerativeModel(
-                    model_name=provider.model_name,
-                    system_instruction=system_prompt
-                )
-                response = model.generate_content(prompt)
-                return response.text
-            else:
-                return "AI provider configuration mismatch. Check settings.json."
+            return provider.generate_text(prompt, system_prompt)
         except Exception as e:
             return f"Error communicating with AI model: {e}. Make sure your API key is correctly configured in .env."
 
