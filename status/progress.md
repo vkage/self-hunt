@@ -19,8 +19,8 @@
 | **Step 6** | selfhunt MCP Server | Completed | 2026-07-12 |
 | **Step 7** | Garmin Connect Optional Daemon | Completed | 2026-07-12 |
 | **Step 8** | Analytics & Progression Engine | Completed | 2026-07-12 |
-| **Step 9** | Chat-with-your-Data RAG System | In Progress | - |
-| **Step 10** | Final UI (Streamlit Web Dashboard) | Pending | - |
+| **Step 9** | Chat-with-your-Data RAG System | Completed | 2026-07-12 |
+| **Step 10** | Final UI (Streamlit Web Dashboard) | In Progress | - |
 
 ---
 
