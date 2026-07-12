@@ -8,16 +8,7 @@ import sys
 import json
 import tempfile
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
 from datetime import datetime
-
-# Optional Weasyprint import
-try:
-    import weasyprint
-    WEASYPRINT_AVAILABLE = True
-except (ImportError, Exception):
-    WEASYPRINT_AVAILABLE = False
 
 # ReportLab Imports
 from reportlab.lib.pagesizes import letter
@@ -30,8 +21,7 @@ SETTINGS_FILE = "settings.json"
 TEMPLATES_DIR = "templates"
 OUTPUT_PDF = "selfhunt_worklog.pdf"
 
-# Matplotlib styling for premium dark/blue aesthetic
-plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+# Color constants for theme
 COLOR_PRIMARY = "#2A4D69"
 COLOR_SECONDARY = "#4B86B4"
 COLOR_ACCENT = "#ADCBE3"
@@ -77,6 +67,12 @@ def load_data():
 
 def generate_charts(w_df, c_df, m_df, temp_dir):
     """Generate Matplotlib progress charts and save them in the temp directory."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import matplotlib.dates as mdates
+    plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+    
     plot_paths = {}
     
     # 1. Weight Trend Plot
@@ -319,7 +315,13 @@ def build_reportlab_pdf(w_df, c_df, m_df, plot_paths, output_path):
 
 def build_html_pdf(w_df, c_df, m_df, plot_paths, output_path):
     """Compile PDF using HTML templates and Weasyprint CSS formatting."""
-    if not WEASYPRINT_AVAILABLE:
+    try:
+        import weasyprint
+        weasyprint_available = True
+    except Exception:
+        weasyprint_available = False
+        
+    if not weasyprint_available:
         print("Weasyprint is not installed or has missing native system dependencies (pango/cairo).")
         print("To install system dependencies, run:")
         print("  Ubuntu/WSL: sudo apt-get install libpango-1.0-0 libharfbuzz0b libpangoft2-1.0-0 weasyprint")
@@ -549,6 +551,7 @@ def build_html_pdf(w_df, c_df, m_df, plot_paths, output_path):
     """
     
     try:
+        import weasyprint
         weasyprint.HTML(string=html_content).write_pdf(output_path)
         print(f"Weasyprint PDF compiled at: {output_path}")
         return True
@@ -573,7 +576,7 @@ def main():
         
         # Determine engine and execute
         success = False
-        if pdf_engine == "html" and WEASYPRINT_AVAILABLE:
+        if pdf_engine == "html":
             success = build_html_pdf(w_df, c_df, m_df, plot_paths, OUTPUT_PDF)
             
         if not success:
